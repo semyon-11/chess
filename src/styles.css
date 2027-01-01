@@ -151,6 +151,14 @@ button { font: inherit; }
   user-select: none;
 }
 
+.file-coordinates > span {
+  transform: translateY(1px);
+}
+
+.rank-coordinates > span {
+  transform: translateX(-1px);
+}
+
 .board {
   width: 100%;
   height: 100%;
