@@ -108,9 +108,12 @@ export default function App() {
         disabled={gameOver || !!promotion}
       >
         {piece && (
-          <span className={'piece ' + (piece.color === 'w' ? 'white-piece' : 'black-piece')}>
-            {PIECES[piece.color][piece.type]}
-          </span>
+          <img
+            className={'piece ' + (piece.color === 'w' ? 'white-piece' : 'black-piece')}
+            src={import.meta.env.BASE_URL + 'pieces/' + piece.color + piece.type + '.svg'}
+            alt=""
+            draggable="false"
+          />
         )}
         {target && !piece && <span className="move-dot" />}
         {capture && <span className="capture-ring" />}
@@ -145,9 +148,12 @@ export default function App() {
                 onClick={() => makeMove(promotion.from, promotion.to, type)}
                 aria-label={type}
               >
-                <span className={promotion.color === 'w' ? 'white-piece' : 'black-piece'}>
-                  {PIECES[promotion.color][type]}
-                </span>
+                <img
+                  className={promotion.color === 'w' ? 'white-piece' : 'black-piece'}
+                  src={import.meta.env.BASE_URL + 'pieces/' + promotion.color + type + '.svg'}
+                  alt=""
+                  draggable="false"
+                />
               </button>
             ))}
           </div>
