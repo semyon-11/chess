@@ -117,6 +117,8 @@ button { font: inherit; }
 }
 
 .file-coordinates {
+  position: relative;
+  top: 1px;
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
   align-items: center;
@@ -133,6 +135,8 @@ button { font: inherit; }
 }
 
 .rank-coordinates {
+  position: relative;
+  left: -1px;
   display: grid;
   grid-template-rows: repeat(8, minmax(0, 1fr));
   align-items: center;
