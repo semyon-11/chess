@@ -54,21 +54,21 @@ function playMoveSound(kind = 'move') {
     const output = getChessAudioOutput(context);
     const isCapture = kind === 'capture';
     const now = context.currentTime + 0.012;
-    const pitch = 0.94 + Math.random() * 0.12;
+    const pitch = 0.96 + Math.random() * 0.08;
 
     function playSurfaceSlide(at) {
       const filter = context.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(680 + Math.random() * 170, at);
-      filter.Q.setValueAtTime(0.42, at);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(520, at);
+      filter.Q.setValueAtTime(0.35, at);
       filter.connect(output);
 
       const source = context.createBufferSource();
       const gain = context.createGain();
-      source.buffer = createNoiseBuffer(context, 0.105, 0.045);
+      source.buffer = createNoiseBuffer(context, 0.12, 0.06);
       gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.linearRampToValueAtTime(0.11, at + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.095);
+      gain.gain.linearRampToValueAtTime(0.075, at + 0.024);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.11);
       source.connect(gain);
       gain.connect(filter);
       source.start(at);
@@ -77,42 +77,42 @@ function playMoveSound(kind = 'move') {
     function playWoodTap(at, strength = 1, tone = 1) {
       const bodyFilter = context.createBiquadFilter();
       bodyFilter.type = 'lowpass';
-      bodyFilter.frequency.setValueAtTime(2350, at);
-      bodyFilter.Q.setValueAtTime(0.48, at);
+      bodyFilter.frequency.setValueAtTime(1050, at);
+      bodyFilter.Q.setValueAtTime(0.38, at);
       bodyFilter.connect(output);
 
       const contactFilter = context.createBiquadFilter();
-      contactFilter.type = 'highpass';
-      contactFilter.frequency.setValueAtTime(105, at);
+      contactFilter.type = 'lowpass';
+      contactFilter.frequency.setValueAtTime(720, at);
+      contactFilter.Q.setValueAtTime(0.3, at);
       contactFilter.connect(bodyFilter);
 
       const contact = context.createBufferSource();
       const contactGain = context.createGain();
-      contact.buffer = createNoiseBuffer(context, 0.075, 0.014);
+      contact.buffer = createNoiseBuffer(context, 0.12, 0.032);
       contactGain.gain.setValueAtTime(0.0001, at);
-      contactGain.gain.linearRampToValueAtTime(0.36 * strength, at + 0.0025);
-      contactGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.065);
+      contactGain.gain.linearRampToValueAtTime(0.29 * strength, at + 0.009);
+      contactGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.12);
       contact.connect(contactGain);
       contactGain.connect(contactFilter);
       contact.start(at);
 
       const resonances = [
-        [158, 0.23, 0.105],
-        [236, 0.17, 0.115],
-        [347, 0.105, 0.092],
-        [492, 0.062, 0.078],
-        [681, 0.034, 0.061],
-        [914, 0.015, 0.045]
+        [142, 0.22, 0.145],
+        [196, 0.19, 0.16],
+        [268, 0.14, 0.145],
+        [352, 0.085, 0.12],
+        [458, 0.045, 0.095]
       ];
 
       resonances.forEach(([frequency, volume, decay]) => {
         const oscillator = context.createOscillator();
         const gain = context.createGain();
-        const variation = 0.975 + Math.random() * 0.05;
+        const variation = 0.985 + Math.random() * 0.03;
         oscillator.type = 'sine';
         oscillator.frequency.setValueAtTime(frequency * tone * pitch * variation, at);
         oscillator.frequency.exponentialRampToValueAtTime(
-          frequency * tone * pitch * variation * 0.975,
+          frequency * tone * pitch * variation * 0.97,
           at + decay
         );
         gain.gain.setValueAtTime(volume * strength, at);
@@ -122,27 +122,13 @@ function playMoveSound(kind = 'move') {
         oscillator.start(at);
         oscillator.stop(at + decay + 0.006);
       });
-
-      const tickFilter = context.createBiquadFilter();
-      tickFilter.type = 'highpass';
-      tickFilter.frequency.setValueAtTime(1450, at);
-      tickFilter.connect(output);
-      const tick = context.createBufferSource();
-      const tickGain = context.createGain();
-      tick.buffer = createNoiseBuffer(context, 0.025, 0.0045);
-      tickGain.gain.setValueAtTime(0.0001, at);
-      tickGain.gain.linearRampToValueAtTime(0.055 * strength, at + 0.001);
-      tickGain.gain.exponentialRampToValueAtTime(0.0001, at + 0.021);
-      tick.connect(tickGain);
-      tickGain.connect(tickFilter);
-      tick.start(at);
     }
 
     playSurfaceSlide(now);
-    playWoodTap(now + 0.145, isCapture ? 1.12 : 1, isCapture ? 0.91 : 1);
+    playWoodTap(now + 0.15, isCapture ? 1.08 : 1, isCapture ? 0.88 : 1);
 
     if (isCapture) {
-      playWoodTap(now + 0.19, 0.62, 0.78);
+      playWoodTap(now + 0.205, 0.28, 0.76);
     }
   } catch {
     // Audio is optional; gameplay continues if the browser blocks it.
