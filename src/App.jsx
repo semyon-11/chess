@@ -8,6 +8,63 @@ const PIECES = {
 };
 const PROMOTIONS = ['q', 'r', 'b', 'n'];
 
+let chessAudioContext;
+
+function playMoveSound(kind = 'move') {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  try {
+    if (!chessAudioContext) chessAudioContext = new AudioContextClass();
+    const context = chessAudioContext;
+    if (context.state === 'suspended') context.resume().catch(() => {});
+
+    const now = context.currentTime;
+    const isCapture = kind === 'capture';
+    const filter = context.createBiquadFilter();
+    const output = context.createGain();
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(isCapture ? 620 : 780, now);
+    filter.Q.setValueAtTime(0.55, now);
+    output.gain.setValueAtTime(0.42, now);
+    filter.connect(output);
+    output.connect(context.destination);
+
+    const length = Math.floor(context.sampleRate * 0.065);
+    const buffer = context.createBuffer(1, length, context.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) {
+      samples[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    }
+
+    const noise = context.createBufferSource();
+    const noiseGain = context.createGain();
+    noise.buffer = buffer;
+    noiseGain.gain.setValueAtTime(0.0001, now);
+    noiseGain.gain.exponentialRampToValueAtTime(isCapture ? 0.035 : 0.022, now + 0.004);
+    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    noise.connect(noiseGain);
+    noiseGain.connect(filter);
+    noise.start(now);
+
+    const tone = context.createOscillator();
+    const toneGain = context.createGain();
+    tone.type = 'sine';
+    tone.frequency.setValueAtTime(isCapture ? 148 : 196, now);
+    tone.frequency.exponentialRampToValueAtTime(isCapture ? 86 : 112, now + 0.105);
+    toneGain.gain.setValueAtTime(0.0001, now);
+    toneGain.gain.exponentialRampToValueAtTime(isCapture ? 0.045 : 0.032, now + 0.006);
+    toneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.115);
+    tone.connect(toneGain);
+    toneGain.connect(filter);
+    tone.start(now);
+    tone.stop(now + 0.12);
+  } catch {
+    // Audio is optional; gameplay continues if the browser blocks it.
+  }
+}
+
 function findKing(game) {
   const board = game.board();
   for (let row = 0; row < 8; row += 1) {
@@ -49,6 +106,7 @@ export default function App() {
     const next = new Chess(game.fen());
     try {
       const move = next.move({ from, to, ...(promotionPiece ? { promotion: promotionPiece } : {}) });
+      playMoveSound(move.captured || move.flags.includes('e') ? 'capture' : 'move');
       setGame(next);
 
       const animated = [{
