@@ -30,7 +30,8 @@ export default function App() {
 
   useEffect(() => {
     if (!movingPieces.length) return undefined;
-    const timeout = window.setTimeout(() => setMovingPieces([]), 270);
+    const duration = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 270;
+    const timeout = window.setTimeout(() => setMovingPieces([]), duration);
     return () => window.clearTimeout(timeout);
   }, [movingPieces]);
 
@@ -134,7 +135,7 @@ export default function App() {
         ].filter(Boolean).join(' ')}
         onClick={() => onSquareClick(square)}
         aria-label={square}
-        disabled={gameOver || !!promotion}
+        disabled={gameOver || !!promotion || movingPieces.length > 0}
       >
         {piece && (
           <img
