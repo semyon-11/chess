@@ -130,12 +130,6 @@ export default function App() {
       <section className="play-area" aria-label="Шахматная доска">
         <div className="board-frame">
           <div className="board-grid-layout">
-            <span className="coordinate-corner" />
-            <div className="file-coordinates" aria-hidden="true">
-              {Array.from({ length: 8 }, (_, col) => <span key={FILES[col]}>{FILES[col]}</span>)}
-            </div>
-            <span className="coordinate-corner" />
-
             <div className="rank-coordinates" aria-hidden="true">
               {Array.from({ length: 8 }, (_, row) => <span key={row}>{8 - row}</span>)}
             </div>
@@ -144,15 +138,10 @@ export default function App() {
                 Array.from({ length: 8 }, (_, col) => renderSquare(row, col))
               )}
             </div>
-            <div className="rank-coordinates" aria-hidden="true">
-              {Array.from({ length: 8 }, (_, row) => <span key={row}>{8 - row}</span>)}
-            </div>
-
             <span className="coordinate-corner" />
             <div className="file-coordinates" aria-hidden="true">
               {Array.from({ length: 8 }, (_, col) => <span key={FILES[col]}>{FILES[col]}</span>)}
             </div>
-            <span className="coordinate-corner" />
           </div>
         </div>
       </section>
