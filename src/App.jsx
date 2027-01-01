@@ -19,47 +19,63 @@ function playMoveSound(kind = 'move') {
     const context = chessAudioContext;
     if (context.state === 'suspended') context.resume().catch(() => {});
 
-    const now = context.currentTime;
     const isCapture = kind === 'capture';
-    const filter = context.createBiquadFilter();
     const output = context.createGain();
-
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(isCapture ? 620 : 780, now);
-    filter.Q.setValueAtTime(0.55, now);
-    output.gain.setValueAtTime(0.42, now);
-    filter.connect(output);
+    const now = context.currentTime + 0.002;
+    output.gain.setValueAtTime(0.46, now);
     output.connect(context.destination);
 
-    const length = Math.floor(context.sampleRate * 0.065);
-    const buffer = context.createBuffer(1, length, context.sampleRate);
-    const samples = buffer.getChannelData(0);
-    for (let i = 0; i < length; i += 1) {
-      samples[i] = (Math.random() * 2 - 1) * (1 - i / length);
+    function playWoodTap(at, strength = 1, pitch = 1) {
+      const filter = context.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(isCapture ? 1050 : 1320, at);
+      filter.Q.setValueAtTime(0.65, at);
+      filter.connect(output);
+
+      const sampleLength = Math.floor(context.sampleRate * 0.055);
+      const buffer = context.createBuffer(1, sampleLength, context.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < sampleLength; i += 1) {
+        const decay = Math.exp(-i / (context.sampleRate * 0.012));
+        samples[i] = (Math.random() * 2 - 1) * decay;
+      }
+
+      const contact = context.createBufferSource();
+      const contactGain = context.createGain();
+      contact.buffer = buffer;
+      contactGain.gain.setValueAtTime(0.075 * strength, at);
+      contact.connect(contactGain);
+      contactGain.connect(filter);
+      contact.start(at);
+
+      const resonances = [
+        [172, 0.052, 0.075],
+        [263, 0.031, 0.085],
+        [397, 0.018, 0.068],
+        [586, 0.009, 0.052],
+        [748, 0.004, 0.04]
+      ];
+
+      resonances.forEach(([frequency, volume, decay]) => {
+        const oscillator = context.createOscillator();
+        const resonanceGain = context.createGain();
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(frequency * pitch, at);
+        oscillator.frequency.exponentialRampToValueAtTime(frequency * pitch * 0.985, at + decay);
+        resonanceGain.gain.setValueAtTime(volume * strength, at);
+        resonanceGain.gain.exponentialRampToValueAtTime(0.0001, at + decay);
+        oscillator.connect(resonanceGain);
+        resonanceGain.connect(filter);
+        oscillator.start(at);
+        oscillator.stop(at + decay + 0.005);
+      });
     }
 
-    const noise = context.createBufferSource();
-    const noiseGain = context.createGain();
-    noise.buffer = buffer;
-    noiseGain.gain.setValueAtTime(0.0001, now);
-    noiseGain.gain.exponentialRampToValueAtTime(isCapture ? 0.035 : 0.022, now + 0.004);
-    noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
-    noise.connect(noiseGain);
-    noiseGain.connect(filter);
-    noise.start(now);
+    playWoodTap(now, isCapture ? 1.05 : 0.82, isCapture ? 0.9 : 1);
 
-    const tone = context.createOscillator();
-    const toneGain = context.createGain();
-    tone.type = 'sine';
-    tone.frequency.setValueAtTime(isCapture ? 148 : 196, now);
-    tone.frequency.exponentialRampToValueAtTime(isCapture ? 86 : 112, now + 0.105);
-    toneGain.gain.setValueAtTime(0.0001, now);
-    toneGain.gain.exponentialRampToValueAtTime(isCapture ? 0.045 : 0.032, now + 0.006);
-    toneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.115);
-    tone.connect(toneGain);
-    toneGain.connect(filter);
-    tone.start(now);
-    tone.stop(now + 0.12);
+    if (isCapture) {
+      playWoodTap(now + 0.028, 0.48, 0.78);
+    }
   } catch {
     // Audio is optional; gameplay continues if the browser blocks it.
   }
