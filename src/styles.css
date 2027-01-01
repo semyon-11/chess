@@ -79,7 +79,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--mint); outline-
 .square-target::after { content: ""; position: absolute; width: 24%; aspect-ratio: 1; border-radius: 50%; background: rgba(26, 48, 34, .27); z-index: 1; pointer-events: none; }
 .square-target:has(.piece)::after { display: none; }
 .capture-ring { position: absolute; inset: 5px; z-index: 2; border: 4px solid rgba(37, 58, 38, .32); border-radius: 50%; pointer-events: none; }
-.piece { position: relative; z-index: 3; display: block; font-family: "DejaVu Sans", "Segoe UI Symbol", Georgia, serif; font-size: clamp(30px, 5.2vw, 64px); line-height: 1; transform: translateY(-2%); user-select: none; transition: transform .12s cubic-bezier(.2,.8,.2,1), filter .12s ease; }
+.piece { animation: piece-in 130ms cubic-bezier(.2,.8,.2,1) both; position: relative; z-index: 3; display: block; font-family: "DejaVu Sans", "Segoe UI Symbol", Georgia, serif; font-size: clamp(30px, 5.2vw, 64px); line-height: 1; transform: translateY(-2%); user-select: none; transition: transform .12s cubic-bezier(.2,.8,.2,1), filter .12s ease; }
 .square:hover:not(:disabled) .piece { transform: translateY(-5%); }
 .piece-white { color: #fffdf3; -webkit-text-stroke: .65px #5c695e; text-shadow: 0 2px 0 #79816d, 0 4px 5px rgba(24,36,26,.34); }
 .piece-black { color: #25352a; -webkit-text-stroke: .45px #18251d; text-shadow: 0 1px 0 rgba(255,255,255,.24), 0 3px 4px rgba(25,41,29,.28); }
