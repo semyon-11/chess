@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Chess } from 'chess.js';
 
 const FILES = 'abcdefgh';
@@ -26,6 +26,13 @@ export default function App() {
   const [selected, setSelected] = useState(null);
   const [legalMoves, setLegalMoves] = useState([]);
   const [promotion, setPromotion] = useState(null);
+  const [movingPieces, setMovingPieces] = useState([]);
+
+  useEffect(() => {
+    if (!movingPieces.length) return undefined;
+    const timeout = window.setTimeout(() => setMovingPieces([]), 270);
+    return () => window.clearTimeout(timeout);
+  }, [movingPieces]);
 
   const history = game.history({ verbose: true });
   const lastMove = history.at(-1);
@@ -40,8 +47,28 @@ export default function App() {
   function makeMove(from, to, promotionPiece) {
     const next = new Chess(game.fen());
     try {
-      next.move({ from, to, ...(promotionPiece ? { promotion: promotionPiece } : {}) });
+      const move = next.move({ from, to, ...(promotionPiece ? { promotion: promotionPiece } : {}) });
       setGame(next);
+
+      const animated = [{
+        from,
+        to,
+        color: move.color,
+        type: promotionPiece || move.promotion || move.piece
+      }];
+
+      if (move.flags.includes('k') || move.flags.includes('q')) {
+        const rank = move.color === 'w' ? '1' : '8';
+        const kingSide = move.flags.includes('k');
+        animated.push({
+          from: (kingSide ? 'h' : 'a') + rank,
+          to: (kingSide ? 'f' : 'd') + rank,
+          color: move.color,
+          type: 'r'
+        });
+      }
+
+      setMovingPieces(animated);
     } catch {
       // Ignore invalid moves.
     }
@@ -80,11 +107,13 @@ export default function App() {
     setGame(new Chess());
     clearSelection();
     setPromotion(null);
+    setMovingPieces([]);
   }
 
   function renderSquare(row, col) {
     const square = FILES[col] + (8 - row);
     const piece = game.get(square);
+    const arriving = movingPieces.some((moving) => moving.to === square);
     const light = (row + col) % 2 === 0;
     const target = legalMoves.some((move) => move.to === square);
     const capture = target && !!piece;
@@ -113,6 +142,7 @@ export default function App() {
             src={import.meta.env.BASE_URL + 'pieces/' + piece.color + piece.type + '.svg'}
             alt=""
             draggable="false"
+            style={arriving ? { visibility: 'hidden' } : undefined}
           />
         )}
         {target && !piece && <span className="move-dot" />}
@@ -141,6 +171,27 @@ export default function App() {
               {Array.from({ length: 8 }, (_, row) =>
                 Array.from({ length: 8 }, (_, col) => renderSquare(row, col))
               )}
+              {movingPieces.map((moving) => {
+                const fromCol = FILES.indexOf(moving.from[0]);
+                const fromRow = 8 - Number(moving.from[1]);
+                const toCol = FILES.indexOf(moving.to[0]);
+                const toRow = 8 - Number(moving.to[1]);
+                return (
+                  <img
+                    key={`${moving.from}-${moving.to}`}
+                    className={'moving-piece ' + (moving.color === 'w' ? 'white-piece' : 'black-piece')}
+                    src={import.meta.env.BASE_URL + 'pieces/' + moving.color + moving.type + '.svg'}
+                    alt=""
+                    draggable="false"
+                    style={{
+                      '--from-x': `${fromCol * 12.5}%`,
+                      '--from-y': `${fromRow * 12.5}%`,
+                      '--to-x': `${toCol * 12.5}%`,
+                      '--to-y': `${toRow * 12.5}%`
+                    }}
+                  />
+                );
+              })}
             </div>
             <span className="coordinate-corner" />
 
